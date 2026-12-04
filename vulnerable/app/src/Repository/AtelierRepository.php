@@ -47,9 +47,10 @@ class AtelierRepository extends ServiceEntityRepository
 //    }
 
     public function query(string $query) {
-        $sql = "SELECT intervenant, nom, date_debut, date_fin FROM atelier WHERE nom LIKE '%" .$query. "%' OR intervenant LIKE '%".$query."%'";
+        $sql = "SELECT intervenant, nom, date_debut, date_fin FROM atelier WHERE nom LIKE :q OR intervenant LIKE :q";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
-        $result = $stmt->executeQuery();
+        $result = $stmt->executeQuery(['q' => '%' . $query . '%']);
         return $result->fetchAllAssociative();
     }
+
 }
