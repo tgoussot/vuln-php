@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use App\Form\ImageType;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,12 +39,14 @@ class UserProfileController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $imageFile = $form->get('image')->getData();
 
-            $originalFilename = 'image.' . $imageFile->getClientOriginalExtension();
+            // Nom aleatoire + extension deduite du CONTENU reel (jamais de l'extension client)
+            $safeExtension = $imageFile->guessExtension() ?: 'bin';
+            $newFilename = bin2hex(random_bytes(16)) . '.' . $safeExtension;
 
-            $this->getUser()->setImageFilename($originalFilename);
+            $this->getUser()->setImageFilename($newFilename);
 
             try {
-                $imageFile->move($imagesDirectory, $originalFilename);
+                $imageFile->move($imagesDirectory, $newFilename);
             } catch (FileException $e) {
                 // ... handle exception if something happens during file upload
             }
