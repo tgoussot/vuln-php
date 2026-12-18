@@ -27,8 +27,8 @@ class UserProfileController extends AbstractController
     {
         $inscription = $inscriptionRepository->find($id);
 
-        if (!$inscription) {
-            throw $this->createNotFoundException("L'inscription n'a pas été trouvé.");
+        if (!$inscription || $inscription->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException("Accès non autorisé à ce profil.");
         }
 
         $form = $this->createForm(ImageType::class);
